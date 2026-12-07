@@ -2,7 +2,7 @@
 
 import {useCallback, useContext, useMemo, useSyncExternalStore} from "react"
 import {LocationStoreContext} from "./location-context.js"
-import {literalQueryParamsKey, selectLiteralQueryParams} from "./literal-query-params.js"
+import {literalQueryParamsKey, paramValue, paramValues, selectLiteralQueryParams} from "./literal-query-params.js"
 import useStableValue from "./use-stable-value.js"
 
 /**
@@ -29,5 +29,7 @@ const useLiteralQueryParams = (names) => {
     [selectedKey, stableNames, store]
   )
 }
+
+export {paramValue, paramValues}
 
 export default useLiteralQueryParams
