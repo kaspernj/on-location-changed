@@ -2,11 +2,21 @@
 
 import qs from "qs"
 
-/** @returns {{path: string, queryParams: Record<string, unknown>}} */
+/** @returns {{path: string, search: string, queryParams: Record<string, unknown>}} */
 const browserLocationSnapshot = () => ({
   path: browserPath(),
+  search: browserSearch(),
   queryParams: browserQueryParams()
 })
+
+/** @returns {string} */
+const browserSearch = () => {
+  if (!globalThis.location) {
+    return ""
+  }
+
+  return globalThis.location.search
+}
 
 /** @returns {string} */
 const browserPath = () => {
