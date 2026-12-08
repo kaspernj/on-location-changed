@@ -3,7 +3,7 @@ import {LocationContext, LocationStoreContext, QueryParamsContext} from "./locat
 import {LocationStore} from "./location-store.js"
 import {queryParamsKey} from "./query-param-selector.js"
 
-const withCustomPath = memo(({children, path, queryParams, ...restProps}) => {
+const withCustomPath = memo(({children, navigate, path, queryParams, search, ...restProps}) => {
   const restPropsKeys = Object.keys(restProps)
 
   if (restPropsKeys.length > 0) {
@@ -11,17 +11,23 @@ const withCustomPath = memo(({children, path, queryParams, ...restProps}) => {
   }
 
   const typedPath = path || "/"
+  const typedSearch = search || ""
   const typedQueryParams = queryParams || {}
   const publishedSnapshotKeyRef = useRef("")
-  const snapshotKey = `${typedPath}\n${queryParamsKey(typedQueryParams)}`
+  const snapshotKey = `${typedPath}\n${typedSearch}\n${queryParamsKey(typedQueryParams)}`
   const locationStore = useMemo(() => new LocationStore(), [])
 
+  // The snapshot is written silently here so the children of this connector read the location they
+  // are rendering for on their first render; the notification only goes out once this render commits.
   locationStore.replaceSnapshotSilently({
     path: typedPath,
+    search: typedSearch,
     queryParams: typedQueryParams
   })
 
   useEffect(() => {
+    locationStore.setNavigator(navigate || null)
+
     if (publishedSnapshotKeyRef.current === snapshotKey) return
 
     publishedSnapshotKeyRef.current = snapshotKey
@@ -30,7 +36,7 @@ const withCustomPath = memo(({children, path, queryParams, ...restProps}) => {
         locationStore.flushPendingNotification()
       }
     })
-  }, [locationStore, snapshotKey])
+  }, [locationStore, navigate, snapshotKey])
 
   return (
     <LocationStoreContext.Provider value={locationStore}>
