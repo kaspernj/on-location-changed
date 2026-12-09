@@ -1,9 +1,20 @@
+// @ts-check
 import React, {memo, useEffect, useMemo, useRef} from "react"
 import {LocationContext, LocationStoreContext, QueryParamsContext} from "./location-context"
 import {LocationStore} from "./location-store.js"
 import {queryParamsKey} from "./query-param-selector.js"
 
-const withCustomPath = memo(({children, navigate, path, queryParams, search, ...restProps}) => {
+/**
+ * @typedef {object} WithCustomPathProps
+ * @property {import("react").ReactNode} [children] Components that consume the supplied location.
+ * @property {import("./location-store.js").LocationNavigator | null} [navigate] Navigation callback for query writers.
+ * @property {string | null} [path] Current pathname.
+ * @property {Record<string, unknown> | null} [queryParams] Parsed query parameters.
+ * @property {string | null} [search] Raw query string.
+ */
+
+/** @param {WithCustomPathProps} props Location supplied by the host router. */
+const renderWithCustomPath = ({children, navigate, path, queryParams, search, ...restProps}) => {
   const restPropsKeys = Object.keys(restProps)
 
   if (restPropsKeys.length > 0) {
@@ -47,7 +58,9 @@ const withCustomPath = memo(({children, navigate, path, queryParams, search, ...
       </LocationContext.Provider>
     </LocationStoreContext.Provider>
   )
-})
+}
+
+const withCustomPath = memo(renderWithCustomPath)
 
 export {LocationContext}
 export default withCustomPath
