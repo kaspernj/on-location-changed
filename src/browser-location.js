@@ -1,6 +1,6 @@
 // @ts-check
 
-import qs from "qs"
+import {parseQueryParams} from "./query-params-parse.js"
 
 /** @returns {{path: string, search: string, queryParams: Record<string, unknown>}} */
 const browserLocationSnapshot = () => ({
@@ -33,7 +33,7 @@ const browserQueryParams = () => {
     return {}
   }
 
-  return qs.parse(globalThis.location.search.replace(/^\?/, "")) || {}
+  return parseQueryParams(globalThis.location.search)
 }
 
 export {browserLocationSnapshot, browserPath, browserQueryParams}
