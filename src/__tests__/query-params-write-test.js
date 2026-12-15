@@ -2,11 +2,12 @@
 
 import qs from "qs"
 import {LocationStore} from "../location-store.js"
+import {parseQueryParams} from "../query-params-parse.js"
 import {mergeQueryParams, writeQueryParams} from "../query-params-write.js"
 
 /** @param {string} search */
 const storeForSearch = (search) => {
-  const store = new LocationStore({path: "/contacts", search, queryParams: qs.parse(search.replace(/^\?/, ""))})
+  const store = new LocationStore({path: "/contacts", search, queryParams: parseQueryParams(search)})
   /** @type {string[]} */
   const navigations = []
 
@@ -38,6 +39,25 @@ describe("query params write", () => {
     expect(written.contacts_page).toEqual("1")
     expect(written.contacts_q.name_cont).toEqual("y")
     expect(navigations[0].split("?")[0]).toEqual("/contacts")
+  })
+
+  it("keeps a search group deeper than the qs default depth intact", () => {
+    const search = "?orders_q%5Bg%5D%5Bgroup%5D%5Bc%5D%5Brule%5D%5Ba%5D%5B0s%5D%5Bname%5D=description" +
+      "&orders_q%5Bg%5D%5Bgroup%5D%5Bc%5D%5Brule%5D%5Bv%5D%5B0s%5D%5Bvalue%5D=Train%20receipt" +
+      "&orders_q%5Bg%5D%5Bgroup%5D%5Bc%5D%5Brule%5D%5Bp%5D=cont"
+    const {navigations, store} = storeForSearch(search)
+
+    mergeQueryParams(store, (params) => {
+      params.orders_page = 1
+    })
+
+    const written = parseQueryParams(navigations[0].split("?")[1])
+    const rule = written.orders_q.g.group.c.rule
+
+    expect(rule.a["0s"].name).toEqual("description")
+    expect(rule.v["0s"].value).toEqual("Train receipt")
+    expect(rule.p).toEqual("cont")
+    expect(written.orders_page).toEqual("1")
   })
 
   it("does not navigate when the mutator returns false", () => {

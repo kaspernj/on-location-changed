@@ -2,6 +2,7 @@
 
 import qs from "qs"
 import {LocationStore} from "./location-store.js"
+import {parseQueryParams} from "./query-params-parse.js"
 
 /** @typedef {(params: Record<string, unknown>) => void} QueryParamsWriter */
 /** @typedef {(params: Record<string, unknown>) => unknown} QueryParamsMutator */
@@ -41,7 +42,7 @@ const mergeQueryParams = (store, mutate) => {
     throw new Error("No navigator registered on the location store")
   }
 
-  const params = qs.parse(String(store.search()).replace(/^\?/, "")) || {}
+  const params = parseQueryParams(store.search())
 
   if (mutate(params) === false) {
     return
